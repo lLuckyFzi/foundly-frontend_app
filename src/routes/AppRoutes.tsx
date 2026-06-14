@@ -7,13 +7,16 @@ import LandingPage from "@/pages/public/LandingPage";
 import ReportHistoryPage from "@/pages/public/ReportHistoryPage";
 import CreateLostItem from "@/pages/public/LostItem/CreateLostItem";
 
-import Dashboard from "@/pages/Dashboard";
-import BarangLaporanPage from "@/pages/barang-laporan/BarangLaporanPage";
-import DetailBarangLaporanPage from "@/pages/barang-laporan/DetailBarangLaporanPage";
-import BarangTemuanPage from "@/pages/barang-temuan/BarangTemuanPage";
 import CreateBarangTemuanPage from "@/pages/barang-temuan/CreateBarangTemuanPage";
-import DetailBarangTemuanPage from "@/pages/barang-temuan/DetailBarangTemuanPage";
 import CreateFoundItem from "@/pages/public/FoundItem/CreateFoundItem";
+import Dashboard from "@/pages/admin/Dashboard/Dashboard";
+import BarangTemuanPage from "@/pages/admin/barangTemuan/BarangTemuanPage";
+import DetailBarangTemuanPage from "@/pages/admin/barangTemuan/DetailBarangTemuan/DetailBarangTemuanPage";
+import BarangLaporanPage from "@/pages/admin/barangLaporan/BarangLaporanPage";
+import DetailBarangLaporanPage from "@/pages/admin/barangLaporan/DetailBarangLaporan/DetailBarangLaporanPage";
+import VerifikasiPage from "@/pages/admin/verifikasi/VerifikasiPage";
+import DetailVerifikasiPage from "@/pages/admin/verifikasi/DetailVerifikasi/DetailVerifikasiPage";
+import KlaimBarangPage from "@/pages/admin/klaimBarang/KlaimBarangPage";
 
 const AppRoutes = () => {
   return (
@@ -28,7 +31,7 @@ const AppRoutes = () => {
 
       {/* NOTES: gunakan path="/admin" di Route bawah ini agar prefix URL nya rapih (contoh: /admin/dashboard) */}
       <Route element={<AdminLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/admin/dashboard" element={<Dashboard />} />
         
         <Route path="/barang-temuan" element={<BarangTemuanPage />} />
         <Route path="/barang-temuan/create" element={<CreateBarangTemuanPage />} />
@@ -36,6 +39,11 @@ const AppRoutes = () => {
         
         <Route path="/barang-laporan" element={<BarangLaporanPage />} />
         <Route path="/barang-laporan/:id" element={<DetailBarangLaporanPage />} />
+
+        <Route path="/verifikasi" element={<VerifikasiPage />} />
+        <Route path="/verifikasi/:id" element={<DetailVerifikasiPage />} />
+
+        <Route path="/klaim-barang" element={<KlaimBarangPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
