@@ -1,39 +1,48 @@
-import { Avatar, Dropdown, Button, type MenuProps } from "antd";
-import { ChevronDown, LogOut, User, LogIn } from "lucide-react";
-// import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { Dropdown, Button, type MenuProps } from "antd";
+import { LogOut, User, LayoutDashboard } from "lucide-react";
+import { Link } from "react-router-dom";
 
-type PublicHeaderProps = {
-  isLoggedIn: boolean;
-  onTriggerLogin: () => void;
-  onLogout: () => void;
-};
+const PublicHeader = () => {
+  const { user, isAuthenticated, logout, showAuthModal } = useAuth();
 
-const PublicHeader = ({ isLoggedIn, onTriggerLogin, onLogout }: PublicHeaderProps) => {
-  // const navigate = useNavigate();
-
-  const userData = {
-    name: "LUCKY FAUZI",
-    npm: "124111021",
-    avatarUrl: "",
-  };
-
-  const dropdownItems: MenuProps["items"] = [
+  const userMenu: MenuProps["items"] = [
+    {
+      key: "profile",
+      label: (
+        <div className="flex flex-col py-1">
+          <span className="font-bold text-[#1B2559]">{user?.nama}</span>
+          <span className="text-xs text-[#A3AED0]">{user?.email}</span>
+        </div>
+      ),
+      disabled: true,
+    },
+    { type: "divider" },
+    ...(user?.role === "ADMIN"
+      ? [
+        {
+          key: "dashboard",
+          icon: <LayoutDashboard size={16} className="text-[#11998E]" />,
+          label: <Link to="/dashboard">Masuk Dashboard Admin</Link>,
+        },
+        { type: "divider" as const },
+      ]
+      : []),
     {
       key: "logout",
-      danger: true,
       icon: <LogOut size={16} />,
-      label: "Log Out",
-      onClick: onLogout,
-      className: "px-4 py-2 font-medium",
+      label: "Keluar Akun",
+      danger: true,
+      onClick: logout,
     },
   ];
 
   return (
     <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between border-b border-gray-100 bg-white px-8 shadow-sm">
       <div className="flex items-center gap-2">
-        <img 
+        <img
           src="/unibi-logo.png"
-          alt="UNIBI Logo" 
+          alt="UNIBI Logo"
           className="h-10 object-contain"
           onError={(e) => {
             (e.target as HTMLImageElement).style.display = 'none';
@@ -41,43 +50,27 @@ const PublicHeader = ({ isLoggedIn, onTriggerLogin, onLogout }: PublicHeaderProp
         />
       </div>
 
-      {isLoggedIn ? (
-        <Dropdown
-          menu={{ items: dropdownItems }}
-          trigger={["click"]}
-          placement="bottomRight"
-          arrow={{ pointAtCenter: true }}
-        >
-          <div className="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-gray-50">
-            <div className="hidden flex-col text-right sm:flex">
-              <span className="text-[15px] font-semibold text-[#3A4553]">
-                {userData.name}
-              </span>
-              <span className="text-[13px] text-gray-400">
-                {userData.npm}
-              </span>
-            </div>
-
-            <Avatar
-              size={42}
-              src={userData.avatarUrl}
-              icon={<User size={20} />}
-              className="flex items-center justify-center bg-[#E57373] text-white"
-            />
-            <ChevronDown size={18} className="text-gray-400" />
-          </div>
-        </Dropdown>
-      ) : (
-        <Button 
-          type="primary"
-          size="large"
-          icon={<LogIn size={16} />}
-          onClick={onTriggerLogin}
-          className="rounded-xl bg-[#0D9488] font-medium hover:bg-teal-700"
-        >
-          Masuk Portal
-        </Button>
-      )}
+      <div>
+        {isAuthenticated ? (
+          <Dropdown menu={{ items: userMenu }} placement="bottomRight" trigger={["click"]}>
+            <Button type="text" className="flex h-12 items-center gap-3 rounded-full border border-gray-100 px-3 hover:bg-gray-50">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E8F8F6] text-[#11998E]">
+                <User size={16} />
+              </div>
+              <span className="font-semibold text-[#1B2559]">{user?.nama}</span>
+            </Button>
+          </Dropdown>
+        ) : (
+          <Button
+            type="primary"
+            size="large"
+            onClick={showAuthModal}
+            className="h-11 rounded-xl border-none bg-[#11998E] px-6 font-semibold shadow-md shadow-teal-500/20 hover:bg-teal-700"
+          >
+            Masuk / Daftar
+          </Button>
+        )}
+      </div>
     </header>
   );
 };

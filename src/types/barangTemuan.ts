@@ -1,13 +1,22 @@
-export type BarangTemuanStatus = "MENUNGGU" | "PROSES" | "COCOK";
+import type { BaseResponse } from "./common";
+import type { User } from "./user.type";
+
+export type StatusBarangTemuan = "DISIMPAN" | "MENUNGGU" | "DIAMBIL" | "SELESAI";
 
 export interface BarangTemuan {
-  id: string;
-  namaBarang: string;
+  id_temuan: number;
+  id_user: number;
+  nama_barang: string;
   kategori: string;
-  lokasi: string;
-  tanggal: string;
-  waktu: string;
-  status: BarangTemuanStatus;
   deskripsi: string;
-  image: string;
+  lokasi_temuan: string;
+  waktu_temuan: string;
+  tgl_temuan: string;
+  foto_barang: string;
+  status: StatusBarangTemuan;
+  createdAt: string;
+  user?: Partial<User>;
 }
+
+export type MyFoundReportsResponse = BaseResponse<BarangTemuan[]>;
+export type DetailFoundReportResponse = BaseResponse<BarangTemuan>;
