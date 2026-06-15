@@ -13,6 +13,7 @@ import "./index.css";
 
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
+import GlobalAuthWrapper from "./components/auth/GlobalAuthWrapper";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,7 +36,9 @@ createRoot(document.getElementById("root")!).render(
       >
         <BrowserRouter>
           <AuthProvider>
-            <App />
+            <GlobalAuthWrapper>
+              <App />
+            </GlobalAuthWrapper>
           </AuthProvider>
         </BrowserRouter>
       </ConfigProvider>

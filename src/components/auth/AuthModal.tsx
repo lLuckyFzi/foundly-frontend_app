@@ -3,6 +3,7 @@ import { Modal, Form, Input, Button, Tabs, message, InputNumber } from "antd";
 import { User, Lock, Fingerprint, PhoneCall } from "lucide-react";
 import { useLoginMutation, useRegisterMutation } from "@/hooks/mutations/useAuthMutation";
 import { useAuth } from "@/context/AuthContext";
+import { useLocation, useNavigate } from "react-router-dom";
 
 type AuthModalProps = {
   isOpen: boolean;
@@ -11,6 +12,9 @@ type AuthModalProps = {
 };
 
 const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const { login } = useAuth();
 
   const [activeTab, setActiveTab] = useState("login");
@@ -23,11 +27,19 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   const handleLogin = async (values: any) => {
     try {
-      loginMutation.mutate({...values, role: 'PUBLIC'}, {
+      loginMutation.mutate({...values}, {
         onSuccess: (response) => {
           if (response.status && response.data) {
             login(response.data.token, response.data.user);
             message.success(response.message || "Selamat datang kembali!");
+
+            const origin = location.state?.from?.pathname;
+            
+            if (response.data.user.role === "ADMIN") {
+              navigate(origin || "/admin/dashboard");
+            } else {
+              navigate(origin || "/");
+            }
 
             if (onSuccess) onSuccess();
             onClose();

@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import PublicLayout from "@/layout/public/PublicLayout";
 import AdminLayout from "@/layout/admin/AdminLayout";
 
-import LandingPage from "@/pages/public/LandingPage";
+import LandingPage from "@/pages/public/Home/LandingPage";
 import ReportHistoryPage from "@/pages/public/ReportHistoryPage";
 import CreateLostItem from "@/pages/public/LostItem/CreateLostItem";
 
