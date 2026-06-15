@@ -1,12 +1,28 @@
 import { Form, Input, Select, DatePicker, Upload } from "antd";
-import { Camera } from "lucide-react";
+import { Camera, ImagePlus } from "lucide-react";
+import { useState } from "react";
 
 const { Option } = Select;
 
 const ItemInfoStep = () => {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
   const normFile = (e: any) => {
     if (Array.isArray(e)) return e;
     return e?.fileList;
+  };
+
+  const handleChange = (info: any) => {
+    const fileList = info.fileList;
+    
+    if (fileList.length > 0) {
+      const file = fileList[0].originFileObj as File;
+      if (file) {
+        setPreviewUrl(URL.createObjectURL(file));
+      }
+    } else {
+      setPreviewUrl(null);
+    }
   };
 
   return (
@@ -21,18 +37,38 @@ const ItemInfoStep = () => {
           className="m-0 h-full"
         >
           <Upload.Dragger
-            name="files"
-            action="/upload.do"
+            name="foto_barang"
+            beforeUpload={() => false}
             maxCount={1}
-            className="flex h-full w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100"
-            style={{ padding: '2rem 1rem' }}
+            accept="image/png, image/jpeg, image/jpg"
+            showUploadList={false}
+            onChange={handleChange}
+            className="flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100"
+            style={{ padding: previewUrl ? '0' : '2rem 1rem' }} 
           >
-            <p className="ant-upload-drag-icon flex justify-center text-gray-400">
-              <Camera size={32} strokeWidth={1.5} />
-            </p>
-            <p className="ant-upload-hint mt-2 text-[11px] text-[#E57373]">
-              *Maks 5mb, 720p
-            </p>
+            {previewUrl ? (
+              <div className="group relative h-full w-full min-h-[200px]">
+                <img 
+                  src={previewUrl} 
+                  alt="Preview Barang" 
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="flex items-center gap-2 font-medium text-white">
+                    <ImagePlus size={20} /> Ganti Foto
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="py-8">
+                <p className="ant-upload-drag-icon flex justify-center text-gray-400">
+                  <Camera size={32} strokeWidth={1.5} />
+                </p>
+                <p className="ant-upload-hint mt-2 text-[11px] text-[#E57373]">
+                  *Maks 2mb (JPG, JPEG, PNG)
+                </p>
+              </div>
+            )}
           </Upload.Dragger>
         </Form.Item>
       </div>

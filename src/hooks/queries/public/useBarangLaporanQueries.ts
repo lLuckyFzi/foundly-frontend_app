@@ -1,4 +1,4 @@
-import { barangLaporanService } from "@/services/public/barang-laporan/barang-temuan.service";
+import { barangLaporanService } from "@/services/public/barang-laporan/barang-laporan.service";
 import { useQuery } from "@tanstack/react-query";
 
 export const useGetMyLostReportsQuery = () => {

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { barangLaporanService } from "@/services/public/barang-laporan/barang-temuan.service";
+import { barangLaporanService } from "@/services/public/barang-laporan/barang-laporan.service";
 
 export const useCreateLostReportMutation = () => {
   const queryClient = useQueryClient();

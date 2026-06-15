@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import { Empty, Spin } from "antd";
-import { useNavigate } from "react-router-dom";
 
 import { useGetMyLostReportsQuery } from "@/hooks/queries/public/useBarangLaporanQueries";
 import { useGetMyFoundReportsQuery } from "@/hooks/queries/public/useBarangTemuanQueries";
@@ -17,7 +16,6 @@ type UnifiedItem =
   | (BarangTemuan & { type: "TEMUAN" });
 
 const LandingPage = () => {
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("semua");
 
@@ -77,13 +75,6 @@ const LandingPage = () => {
                 <ItemCard
                   key={`${item.type}-${itemId}`}
                   item={item}
-                  onClick={() => {
-                    if (item.type === "HILANG") {
-                      navigate(`/report-lost-item/${item.id_barang_hilang}`);
-                    } else {
-                      navigate(`/report-found-item/${item.id_temuan}`);
-                    }
-                  }}
                 />
               );
             })}

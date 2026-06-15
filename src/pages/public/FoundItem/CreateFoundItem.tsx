@@ -7,6 +7,7 @@ import PersonalInfoStep from "./Partials/PersonalInfoStep";
 import ItemInfoStep from "./Partials/ItemInfoStep";
 import AdditionalInfoStep from "./Partials/AdditionalInfoStep";
 import FormHeader from "@/components/public/FormHeader";
+import { useCreateFoundReportMutation } from "@/hooks/mutations/public/useBarangTemuanMutations";
 
 const CreateFoundItem = () => {
   const navigate = useNavigate();
@@ -15,10 +16,12 @@ const CreateFoundItem = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [openPanels, setOpenPanels] = useState<number[]>([0]);
 
+  const createMutation = useCreateFoundReportMutation();
+
   const stepFields = [
     [],
     ["namaBarang", "kategori", "lokasiTemuan", "waktuTemuan", "fotoBarang"],
-    ["deskripsiTambahan"],
+    [],
   ];
 
   const stepsData = [
@@ -69,8 +72,33 @@ const CreateFoundItem = () => {
   };
 
   const onFinish = (values: any) => {
-    console.log("Data Laporan Barang Temuan:", values);
-    message.success("Laporan penemuan berhasil dibuat!");
+    const formData = new FormData();
+
+    const datetimeString = values.waktuTemuan.toISOString();
+
+    formData.append("nama_barang", values.namaBarang);
+    formData.append("kategori", values.kategori);
+    formData.append("lokasi_temuan", values.lokasiTemuan);
+    formData.append("waktu_temuan", datetimeString);
+    formData.append("tgl_temuan", datetimeString);
+    formData.append("deskripsi", values.deskripsiTambahan || "Tidak ada deskripsi spesifik");
+    
+    if (values.fotoBarang && values.fotoBarang.length > 0) {
+      formData.append("foto_barang", values.fotoBarang[0].originFileObj);
+    }
+
+    createMutation.mutate(formData, {
+      onSuccess: () => {
+        message.success("Laporan penemuan berhasil dicatat!");
+        form.resetFields();
+
+        navigate("/"); 
+      },
+      onError: (error: any) => {
+        const errMsg = error.response?.data?.message || "Terjadi kesalahan saat mengirim laporan.";
+        message.error(errMsg);
+      }
+    });
   };
 
   const stepItems = stepsData.map((step, index) => {
@@ -170,6 +198,7 @@ const CreateFoundItem = () => {
                 type="primary"
                 size="large"
                 onClick={handleNext}
+                loading={createMutation.isPending}
                 className="h-11 rounded-lg border-none bg-[#0D9488] px-10 font-medium shadow-md hover:bg-teal-700"
               >
                 {currentStep === stepsData.length - 1 ? "Simpan" : "Selanjutnya"}
