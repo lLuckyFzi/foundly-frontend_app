@@ -3,13 +3,12 @@ import { MapPin, Clock, PackageOpen } from "lucide-react";
 import dayjs from "dayjs";
 
 type ItemCardProps = {
-  item: any; // Menggunakan any sementara karena kita akan merge 2 tipe data berbeda
-  onClick: () => void;
+  item: any;
 };
 
-const BASE_URL = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:5000';
+const BASE_URL = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
 
-const ItemCard = ({ item, onClick }: ItemCardProps) => {
+const ItemCard = ({ item }: ItemCardProps) => {
   const isHilang = item.type === "HILANG";
   const imageSrc = item.foto_barang ? `${BASE_URL}${item.foto_barang}` : null;
   
@@ -24,7 +23,6 @@ const ItemCard = ({ item, onClick }: ItemCardProps) => {
 
   return (
     <div
-      onClick={onClick}
       className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
