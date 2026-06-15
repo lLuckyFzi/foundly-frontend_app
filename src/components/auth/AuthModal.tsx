@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Modal, Form, Input, Button, Tabs, message } from "antd";
-import { User, Lock, Fingerprint } from "lucide-react";
+import { Modal, Form, Input, Button, Tabs, message, InputNumber } from "antd";
+import { User, Lock, Fingerprint, PhoneCall } from "lucide-react";
+import { useLoginMutation, useRegisterMutation } from "@/hooks/mutations/useAuthMutation";
+import { useAuth } from "@/context/AuthContext";
 
 type AuthModalProps = {
   isOpen: boolean;
@@ -9,44 +11,68 @@ type AuthModalProps = {
 };
 
 const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
+  const { login } = useAuth();
+
   const [activeTab, setActiveTab] = useState("login");
-  const [isLoading, setIsLoading] = useState(false);
 
   const [loginForm] = Form.useForm();
   const [registerForm] = Form.useForm();
 
+  const loginMutation = useLoginMutation();
+  const registerMutation = useRegisterMutation();
+
   const handleLogin = async (values: any) => {
-    setIsLoading(true);
     try {
-      console.log("Login Payload:", values);
-      setTimeout(() => {
-        message.success("Berhasil masuk ke portal!");
-        setIsLoading(false);
-        onSuccess();
-        onClose();
-        loginForm.resetFields();
-      }, 1500);
+      loginMutation.mutate({...values, role: 'PUBLIC'}, {
+        onSuccess: (response) => {
+          if (response.status && response.data) {
+            login(response.data.token, response.data.user);
+            message.success(response.message || "Selamat datang kembali!");
+
+            if (onSuccess) onSuccess();
+            onClose();
+
+            loginForm.resetFields();
+          } else {
+            message.error(response.message || "Gagal masuk, periksa kembali data Anda.");
+          }
+        },
+        onError: (error: any) => {
+          const errorMsg = error.response?.data?.message || "Terjadi kesalahan jaringan.";
+          message.error(errorMsg);
+        },
+      });
     } catch (error) {
-      setIsLoading(false);
-      message.error("Gagal masuk. Periksa kembali kredensial Anda.");
+      console.log("Error:", error)
+      message.error("Pendaftaran gagal.");
+
     }
   };
 
   const handleRegister = async (values: any) => {
-    setIsLoading(true);
     try {
-      console.log("Register Payload:", values);
-      setTimeout(() => {
-        message.success("Pendaftaran berhasil! Silakan masuk.");
-        setIsLoading(false);
-        setActiveTab("login");
-        registerForm.resetFields();
-      }, 1500);
+      registerMutation.mutate({...values, role: 'PUBLIC'}, {
+        onSuccess: (response) => {
+          if (response.status) {
+            message.success("Registrasi berhasil! Silakan masuk menggunakan akun Anda.");
+            setActiveTab("login");
+            registerForm.resetFields();
+          } else {
+            message.error(response.message || "Gagal melakukan registrasi.");
+          }
+        },
+        onError: (error: any) => {
+          const errorMsg = error.response?.data?.message || "Gagal mendaftar.";
+          message.error(errorMsg);
+        },
+      });
     } catch (error) {
-      setIsLoading(false);
+      console.log("Error:", error)
       message.error("Pendaftaran gagal.");
     }
   };
+
+  const isLoading = !loginMutation.isPending || !registerMutation.isPending
 
   const tabItems = [
     {
@@ -63,13 +89,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
           <Form form={loginForm} layout="vertical" onFinish={handleLogin} requiredMark={false}>
             <Form.Item
-              name="npm"
-              rules={[{ required: true, message: "NPM wajib diisi" }]}
+              name="email"
+              rules={[{ required: true, message: "Email Wajib diisi" }]}
             >
               <Input
                 size="large"
                 prefix={<Fingerprint size={18} className="mr-2 text-gray-400" />}
-                placeholder="NPM Mahasiswa / NIK Pegawai"
+                placeholder="Email"
                 className="h-12 rounded-xl text-[15px]"
               />
             </Form.Item>
@@ -91,7 +117,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               type="primary"
               htmlType="submit"
               size="large"
-              loading={isLoading}
+              loading={loginMutation.isPending}
               className="h-12 w-full rounded-xl bg-[#0D9488] text-[15px] font-semibold shadow-md shadow-teal-500/20 hover:bg-teal-700"
             >
               Masuk Sekarang
@@ -114,20 +140,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
           <Form form={registerForm} layout="vertical" onFinish={handleRegister} requiredMark={false}>
             <Form.Item
-              name="npm"
-              rules={[{ required: true, message: "NPM wajib diisi" }]}
-              className="mb-4"
-            >
-              <Input
-                size="large"
-                prefix={<Fingerprint size={18} className="mr-2 text-gray-400" />}
-                placeholder="NPM Mahasiswa"
-                className="h-12 rounded-xl text-[15px]"
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="name"
+              name="nama"
               rules={[{ required: true, message: "Nama lengkap wajib diisi" }]}
               className="mb-4"
             >
@@ -136,6 +149,32 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 prefix={<User size={18} className="mr-2 text-gray-400" />}
                 placeholder="Nama Lengkap"
                 className="h-12 rounded-xl text-[15px]"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="email"
+              rules={[{ required: true, message: "Email wajib diisi" }]}
+              className="mb-4"
+            >
+              <Input
+                size="large"
+                prefix={<Fingerprint size={18} className="mr-2 text-gray-400" />}
+                placeholder="Email Mahasiswa"
+                className="h-12 rounded-xl text-[15px]"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="kontak"
+              rules={[{ required: true, message: "Nama lengkap wajib diisi" }]}
+              className="mb-4"
+            >
+              <InputNumber
+                size="large"
+                prefix={<PhoneCall size={18} className="mr-2 text-gray-400" />}
+                placeholder="No Handphone"
+                className="h-12! rounded-xl! text-[15px]! w-full!"
               />
             </Form.Item>
 
@@ -156,8 +195,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               type="primary"
               htmlType="submit"
               size="large"
-              loading={isLoading}
-              className="h-12 w-full rounded-xl bg-gray-800 text-[15px] font-semibold text-white shadow-md hover:bg-gray-700"
+              loading={registerMutation.isPending}
+              className="h-12! w-full! rounded-xl! bg-gray-800! text-[15px]! font-semibold! text-white! shadow-md! hover:bg-gray-700!"
             >
               Daftar Sekarang
             </Button>
@@ -174,7 +213,6 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       footer={null}
       centered
       width={420}
-      destroyOnHidden
       mask={{ closable: !isLoading }}
       closable={!isLoading}
       className="foundly-auth-modal p-0!"

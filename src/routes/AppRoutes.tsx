@@ -14,11 +14,12 @@ import BarangTemuanPage from "@/pages/barang-temuan/BarangTemuanPage";
 import CreateBarangTemuanPage from "@/pages/barang-temuan/CreateBarangTemuanPage";
 import DetailBarangTemuanPage from "@/pages/barang-temuan/DetailBarangTemuanPage";
 import CreateFoundItem from "@/pages/public/FoundItem/CreateFoundItem";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 const AppRoutes = () => {
   return (
     <Routes>
-      
+
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/report-lost-item/create" element={<CreateLostItem />} />
@@ -27,19 +28,21 @@ const AppRoutes = () => {
       </Route>
 
       {/* NOTES: gunakan path="/admin" di Route bawah ini agar prefix URL nya rapih (contoh: /admin/dashboard) */}
-      <Route element={<AdminLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        
-        <Route path="/barang-temuan" element={<BarangTemuanPage />} />
-        <Route path="/barang-temuan/create" element={<CreateBarangTemuanPage />} />
-        <Route path="/barang-temuan/:id" element={<DetailBarangTemuanPage />} />
-        
-        <Route path="/barang-laporan" element={<BarangLaporanPage />} />
-        <Route path="/barang-laporan/:id" element={<DetailBarangLaporanPage />} />
+      <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+        <Route element={<AdminLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+
+          <Route path="/barang-temuan" element={<BarangTemuanPage />} />
+          <Route path="/barang-temuan/create" element={<CreateBarangTemuanPage />} />
+          <Route path="/barang-temuan/:id" element={<DetailBarangTemuanPage />} />
+
+          <Route path="/barang-laporan" element={<BarangLaporanPage />} />
+          <Route path="/barang-laporan/:id" element={<DetailBarangLaporanPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
-      
+
     </Routes>
   );
 };
