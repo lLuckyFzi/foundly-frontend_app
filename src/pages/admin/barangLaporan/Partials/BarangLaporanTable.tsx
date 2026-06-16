@@ -17,7 +17,7 @@ const BarangLaporanTable = ({ data, loading = false }: TableProps) => {
         columns={columns}
         dataSource={data}
         loading={loading}
-        rowKey="id"
+        rowKey="id_barang_hilang"
         pagination={{
           pageSize: 10,
           showSizeChanger: false,

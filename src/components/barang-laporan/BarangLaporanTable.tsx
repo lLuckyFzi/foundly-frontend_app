@@ -7,46 +7,51 @@ import { useNavigate } from "react-router-dom";
 import StatusBadge from "@/components/barang-laporan/StatusBadge";
 import type { BarangLaporan } from "@/types/barangLaporan";
 
-type BarangLaporanTableProps = {
+type Props = {
   items: BarangLaporan[];
 };
 
-const BarangLaporanTable = ({ items }: BarangLaporanTableProps) => {
+const BarangLaporanTable = ({ items }: Props) => {
   const navigate = useNavigate();
 
   const columns = useMemo<ColumnsType<BarangLaporan>>(
     () => [
       {
-        title: "Nama Pelapor",
-        dataIndex: "namaPelapor",
-        key: "namaPelapor",
-      },
-      {
         title: "Nama Barang",
-        dataIndex: "namaBarang",
-        key: "namaBarang",
+        dataIndex: "nama_barang",
+        key: "nama_barang",
       },
       {
-        title: "No Telepon",
-        dataIndex: "noTelepon",
-        key: "noTelepon",
+        title: "Kategori",
+        dataIndex: "kategori",
+        key: "kategori",
+      },
+      {
+        title: "Lokasi Hilang",
+        dataIndex: "lokasi_hilang",
+        key: "lokasi_hilang",
       },
       {
         title: "Status",
         dataIndex: "status",
         key: "status",
         align: "center",
-        render: (_, item) => <StatusBadge status={item.status} />,
+        render: (_, item) => (
+          <StatusBadge status={item.status} />
+        ),
       },
       {
         title: "Aksi",
         key: "aksi",
         render: (_, item) => (
           <Button
-            className="foundly-detail-button"
-            icon={<Eye size={15} />}
             type="text"
-            onClick={() => navigate(`/barang-laporan/${item.id}`)}
+            icon={<Eye size={15} />}
+            onClick={() =>
+              navigate(
+                `/barang-laporan/${item.id_barang_hilang}`
+              )
+            }
           >
             Detail
           </Button>
@@ -58,11 +63,10 @@ const BarangLaporanTable = ({ items }: BarangLaporanTableProps) => {
 
   return (
     <Table<BarangLaporan>
-      className="foundly-barang-table"
       columns={columns}
       dataSource={items}
       pagination={false}
-      rowKey="id"
+      rowKey="id_barang_hilang"
     />
   );
 };

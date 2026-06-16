@@ -13,10 +13,12 @@ import PersonalInfoStep from "./Partials/PersonalInfoStep";
 import ItemInfoStep from "./Partials/ItemInfoStep";
 import AdditionalInfoStep from "./Partials/AdditionalInfoStep";
 import FormHeader from "@/components/public/FormHeader";
+import { useCreateLostReportMutation } from "@/hooks/mutations/public/useBarangLaporanMutations";
 
 const CreateLostItem = () => {
     const navigate = useNavigate();
     const [form] = Form.useForm();
+    const createMutation = useCreateLostReportMutation();
 
     const [currentStep, setCurrentStep] = useState(0);
     const [openPanels, setOpenPanels] = useState<number[]>([0]);
@@ -73,9 +75,71 @@ const CreateLostItem = () => {
     };
 
     const onFinish = (values: any) => {
-        console.log("Data Laporan:", values);
-        message.success("Laporan berhasil dibuat!");
-    };
+  console.log("Data Laporan:", values);
+
+  const formData = new FormData();
+
+  formData.append(
+    "nama_barang",
+    values.namaBarang
+  );
+
+  formData.append(
+    "kategori",
+    values.kategori
+  );
+
+  formData.append(
+    "lokasi_hilang",
+    values.lokasiHilang
+  );
+
+  formData.append(
+    "deskripsi",
+    values.deskripsiTambahan ||
+      "Tidak ada deskripsi"
+  );
+
+  formData.append(
+    "waktu_hilang",
+    values.waktuHilang.toISOString()
+  );
+
+  formData.append(
+    "tgl_hilang",
+    values.waktuHilang.toISOString()
+  );
+
+  if (
+    values.fotoBarang &&
+    values.fotoBarang.length > 0
+  ) {
+    formData.append(
+      "foto_barang",
+      values.fotoBarang[0].originFileObj
+    );
+  }
+
+  createMutation.mutate(formData, {
+    onSuccess: () => {
+      message.success(
+        "Laporan kehilangan berhasil dibuat!"
+      );
+
+      form.resetFields();
+
+      navigate("/");
+    },
+
+    onError: (error: any) => {
+      const errMsg =
+        error.response?.data?.message ||
+        "Terjadi kesalahan";
+
+      message.error(errMsg);
+    },
+  });
+};
 
     const stepItems = stepsData.map((step, index) => {
         const isActiveStep = currentStep === index;
@@ -164,6 +228,7 @@ const CreateLostItem = () => {
                                 size="large"
                                 className="h-11 rounded-lg border-gray-300 px-8 font-medium text-gray-600 hover:border-[#0D9488] hover:text-[#0D9488]"
                                 onClick={() => navigate(-1)}
+                                loading={createMutation.isPending}
                             >
                                 Batal
                             </Button>
@@ -171,6 +236,7 @@ const CreateLostItem = () => {
                                 type="primary"
                                 size="large"
                                 onClick={handleNext}
+                                loading={createMutation.isPending}
                                 className="h-11 rounded-lg border-none bg-[#0D9488] px-10 font-medium shadow-md hover:bg-teal-700"
                             >
                                 {currentStep === stepsData.length - 1 ? "Simpan" : "Selanjutnya"}

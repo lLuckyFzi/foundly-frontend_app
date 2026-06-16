@@ -4,10 +4,13 @@ import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import BarangLaporanTable from "@/components/barang-laporan/BarangLaporanTable";
-import { barangLaporan, kategoriBarangLaporan } from "@/data/barangLaporan";
 import DashboardLayout from "@/layout/DashboardLayout";
+import { useGetAllLostReportsQuery } from "@/hooks/queries/admin/useBarangLaporanQueries";
+import { kategoriBarangLaporan } from "@/data/barangLaporan";
+import type { BarangLaporan } from "@/types/barangLaporan";
 
 const dateOptions = ["27-03-2026", "11-04-2026", "21-03-2026", "15-04-2026"];
+const { data } = useGetAllLostReportsQuery();
 
 const BarangLaporanPage = () => {
   const [activeCategory, setActiveCategory] = useState("hoodie");
@@ -54,24 +57,32 @@ const BarangLaporanPage = () => {
   const filteredItems = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
 
-    const nextItems = barangLaporan.filter((item) => {
+    const nextItems =
+  (data?.data || []).filter(
+    (item: BarangLaporan) => {
       const categoryFilter =
         activeCategory && activeCategory !== "hoodie"
           ? item.kategori.toLowerCase() === activeCategory
           : true;
-      const dateFilter = activeDate ? item.tanggal === activeDate : true;
-      const searchFilter = normalizedSearch
-        ? `${item.namaPelapor} ${item.namaBarang} ${item.noTelepon}`
-            .toLowerCase()
-            .includes(normalizedSearch)
-        : true;
+      const dateFilter =
+    activeDate
+      ? item.tgl_hilang === activeDate
+      : true;
 
+const searchFilter =
+  normalizedSearch
+    ? `${item.nama_barang}
+       ${item.kategori}
+       ${item.lokasi_hilang}`
+        .toLowerCase()
+        .includes(normalizedSearch)
+    : true;
       return categoryFilter && dateFilter && searchFilter;
     });
 
     return [...nextItems].sort((first, second) => {
-      const firstDate = first.tanggal.split("-").reverse().join("-");
-      const secondDate = second.tanggal.split("-").reverse().join("-");
+      const firstDate = first.tgl_hilang.split("-").reverse().join("-");
+      const secondDate = second.tgl_hilang.split("-").reverse().join("-");
 
       return sort === "Newest"
         ? secondDate.localeCompare(firstDate)
@@ -79,7 +90,7 @@ const BarangLaporanPage = () => {
     });
   }, [activeCategory, activeDate, search, sort]);
 
-  const tableItems = filteredItems.length > 0 ? filteredItems : barangLaporan;
+  const tableItems = filteredItems;
 
   return (
     <DashboardLayout>
