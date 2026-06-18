@@ -4,7 +4,8 @@ import {
   Package, 
   ClipboardList, 
   CheckSquare, 
-  FileClock 
+  FileClock, 
+  ListOrdered
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -38,9 +39,15 @@ const AdminSider = ({ collapsed }: AdminSiderProps) => {
       onClick: () => navigate("/barang-laporan"),
     },
     {
-      key: "/verifikasi",
+      key: "/matching",
       icon: <CheckSquare size={18} strokeWidth={2} />,
-      label: "Verifikasi Klaim",
+      label: "Hasil Pencocokan",
+      onClick: () => navigate("/matching"),
+    },
+    {
+      key: "/verifikasi",
+      icon: <ListOrdered size={18} strokeWidth={2} />,
+      label: "Hasil Verifikasi",
       onClick: () => navigate("/verifikasi"),
     },
     {

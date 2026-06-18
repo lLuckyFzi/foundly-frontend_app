@@ -15,9 +15,11 @@ import DetailBarangTemuanPage from "@/pages/admin/barangTemuan/DetailBarangTemua
 import BarangLaporanPage from "@/pages/admin/barangLaporan/BarangLaporanPage";
 import DetailBarangLaporanPage from "@/pages/admin/barangLaporan/DetailBarangLaporan/DetailBarangLaporanPage";
 import VerifikasiPage from "@/pages/admin/verifikasi/VerifikasiPage";
-import DetailVerifikasiPage from "@/pages/admin/verifikasi/DetailVerifikasi/DetailVerifikasiPage";
 import KlaimBarangPage from "@/pages/admin/klaimBarang/KlaimBarangPage";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import MatchingPage from "@/pages/admin/matching/MatchingPage";
+import DetailMatchingPage from "@/pages/admin/matching/DetailMatching/DetailMatchingPage";
+import DetailRiwayatPage from "@/pages/admin/verifikasi/DetailRiwayat/DetailRiwayatPage";
 
 const AppRoutes = () => {
   return (
@@ -42,8 +44,11 @@ const AppRoutes = () => {
           <Route path="/barang-laporan" element={<BarangLaporanPage />} />
           <Route path="/barang-laporan/:id" element={<DetailBarangLaporanPage />} />
 
+          <Route path="/matching" element={<MatchingPage />} />
+          <Route path="/matching/:id" element={<DetailMatchingPage />} />
+          
           <Route path="/verifikasi" element={<VerifikasiPage />} />
-          <Route path="/verifikasi/:id" element={<DetailVerifikasiPage />} />
+          <Route path="/verifikasi/history/:id" element={<DetailRiwayatPage />} />
 
           <Route path="/klaim-barang" element={<KlaimBarangPage />} />
         </Route>
