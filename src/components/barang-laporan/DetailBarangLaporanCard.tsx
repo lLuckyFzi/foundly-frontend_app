@@ -27,10 +27,10 @@ const DetailBarangLaporanCard = ({ report }: DetailBarangLaporanCardProps) => {
           requiredMark={false}
         >
           <Form.Item label="Nama Barang">
-            <Input value={report.namaBarang} />
+            <Input value={report.nama_barang} />
           </Form.Item>
           <Form.Item label="Lokasi Kehilangan">
-            <Input value={report.lokasiKehilangan} />
+            <Input value={report.lokasi_hilang} />
           </Form.Item>
           <Form.Item label="Pilih Kategori">
             <Radio.Group value={report.kategori}>
@@ -43,8 +43,8 @@ const DetailBarangLaporanCard = ({ report }: DetailBarangLaporanCardProps) => {
           </Form.Item>
           <Form.Item label="Perkiraan Tanggal & Waktu Kehilangan">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <Input value={report.tanggal} />
-              <Input value={report.waktu} />
+              <Input value={report.tgl_hilang} />
+              <Input value={report.waktu_hilang} />
             </div>
           </Form.Item>
           <Form.Item label="Deskripsi Barang">
@@ -53,9 +53,9 @@ const DetailBarangLaporanCard = ({ report }: DetailBarangLaporanCardProps) => {
         </Form>
 
         <img
-          alt={report.namaBarang}
+          alt={report.nama_barang}
           className="h-[420px] w-full rounded-[14px] object-cover"
-          src={report.image}
+          src={report.foto_barang}
         />
       </div>
     </section>

@@ -7,6 +7,7 @@ type DetailItemImageProps = {
 };
 
 const DetailItemImage = ({ imageUrl, itemName }: DetailItemImageProps) => {
+  console.log(imageUrl);
   return (
     <Card 
       className="w-full rounded-[20px] border border-gray-100 bg-white p-2 shadow-[0px_18px_40px_rgba(112,144,176,0.04)] flex flex-col justify-between"

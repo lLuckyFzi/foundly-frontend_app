@@ -1,23 +1,28 @@
 import { Table } from "antd";
 import { useNavigate } from "react-router-dom";
 import { getBarangTemuanColumns } from "../Columns/BarangTemuanColumns";
+import type { BarangTemuan } from "@/types/barangTemuan";
 
 type TableProps = {
-  data: any[];
+  items: BarangTemuan[];
   loading?: boolean;
 };
 
-const BarangTemuanTable = ({ data, loading = false }: TableProps) => {
+const BarangTemuanTable = ({
+  items,
+  loading = false,
+}: TableProps) => {
   const navigate = useNavigate();
-  const columns = getBarangTemuanColumns(navigate);
+  const columns =
+    getBarangTemuanColumns(navigate);
 
   return (
     <div className="overflow-hidden rounded-[20px] bg-white p-6 shadow-[0px_18px_40px_rgba(112,144,176,0.06)]">
       <Table
         columns={columns}
-        dataSource={data}
+        dataSource={items}
         loading={loading}
-        rowKey="id"
+        rowKey="id_temuan"
         pagination={{
           pageSize: 10,
           showSizeChanger: false,
@@ -25,9 +30,9 @@ const BarangTemuanTable = ({ data, loading = false }: TableProps) => {
         }}
         className="
           [&_.ant-table]:bg-transparent
-          [&_.ant-table-thead_th]:bg-[#F8FAFC] 
-          [&_.ant-table-thead_th]:border-b-[#E2E8F0] 
-          [&_.ant-table-thead_th]:text-[#A3AED0] 
+          [&_.ant-table-thead_th]:bg-[#F8FAFC]
+          [&_.ant-table-thead_th]:border-b-[#E2E8F0]
+          [&_.ant-table-thead_th]:text-[#A3AED0]
           [&_.ant-table-thead_th]:font-semibold
           [&_.ant-table-thead_th]:text-[13px]
           [&_.ant-table-thead_th]:tracking-wider

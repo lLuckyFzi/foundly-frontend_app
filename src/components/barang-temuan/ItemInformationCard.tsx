@@ -2,7 +2,6 @@ import { Form, Input, Radio } from "antd";
 import { memo } from "react";
 
 import StatusBadge from "@/components/barang-temuan/StatusBadge";
-import { kategoriBarangTemuan } from "@/data/barangTemuan";
 import type { BarangTemuan } from "@/types/barangTemuan";
 
 type ItemInformationCardProps = {
@@ -27,7 +26,7 @@ const ItemInformationCard = ({ item }: ItemInformationCardProps) => {
           requiredMark={false}
         >
           <Form.Item label="Nama Barang">
-            <Input value={item.namaBarang} />
+            <Input value={item.nama_barang} />
           </Form.Item>
           <Form.Item label="Pilih Kategori">
             <Radio.Group value={item.kategori}>
@@ -39,12 +38,12 @@ const ItemInformationCard = ({ item }: ItemInformationCardProps) => {
             </Radio.Group>
           </Form.Item>
           <Form.Item label="Lokasi ditemukan">
-            <Input value={item.lokasi} />
+            <Input value={item.lokasi_temuan} />
           </Form.Item>
           <Form.Item label="Perkiraan Tanggal & Waktu ditemukan">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <Input value={item.tanggal} />
-              <Input value={item.waktu} />
+              <Input value={item.tgl_temuan} />
+              <Input value={item.waktu_temuan} />
             </div>
           </Form.Item>
           <Form.Item label="Deskripsi Barang">
@@ -53,9 +52,9 @@ const ItemInformationCard = ({ item }: ItemInformationCardProps) => {
         </Form>
 
         <img
-          alt={item.namaBarang}
+          alt={item.nama_barang}
           className="h-[480px] w-full rounded-[24px] object-cover"
-          src={item.image}
+          src={item.foto_barang}
         />
       </div>
     </section>

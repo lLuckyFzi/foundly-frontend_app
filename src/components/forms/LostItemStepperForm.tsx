@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useCreateLostReportMutation } from "@/hooks/mutations/public/useBarangLaporanMutations";
 
 import FormProgressRail from "@/components/forms/FormProgressRail";
 import ReportFormSection from "@/components/forms/ReportFormSection";
@@ -66,6 +67,7 @@ const LostItemStepperForm = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const navigate = useNavigate();
+  const createLostReportMutation = useCreateLostReportMutation();
 
   const currentFields = useMemo(
     () => steps[currentStep]?.fields ?? [],
@@ -88,11 +90,75 @@ const LostItemStepperForm = () => {
   }, [currentFields, currentStep, form]);
 
   const handleConfirmSubmit = useCallback(async () => {
-    await form.validateFields();
+    console.log("SUBMIT KEHILANGAN JALAN");
+  try {
+    const values = await form.validateFields();
+
+    const formData = new FormData();
+
+    formData.append(
+      "nama_barang",
+      values.itemName
+    );
+
+    formData.append(
+      "kategori",
+      values.category
+    );
+
+    formData.append(
+      "deskripsi",
+      values.additionalDescription
+    );
+
+    formData.append(
+      "lokasi_hilang",
+      values.lostLocation
+    );
+
+    formData.append(
+      "tgl_hilang",
+      values.lostDate
+    );
+
+    formData.append(
+      "waktu_hilang",
+      new Date().toISOString()
+    );
+
+    const file =
+      values.photos?.[0]?.originFileObj;
+
+    if (file) {
+      formData.append(
+        "foto_barang",
+        file
+      );
+    }
+    
+    console.log("MUTATION JALAN");
+    await createLostReportMutation.mutateAsync(
+      formData
+    );
+
     setIsConfirmOpen(false);
-    message.success("Laporan kehilangan berhasil disimpan");
+
+    message.success(
+      "Laporan kehilangan berhasil disimpan"
+    );
+
     navigate("/report-history");
-  }, [form, navigate]);
+
+  } catch (error) {
+    message.error(
+      "Gagal menyimpan laporan"
+    );
+  }
+}, [
+  form,
+  navigate,
+  createLostReportMutation,
+]);
 
   return (
     <>
@@ -149,13 +215,16 @@ const LostItemStepperForm = () => {
               {currentStep === 1 ? (
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-[180px_1fr]">
                   <Form.Item
-                    className="m-0"
-                    name="photos"
-                    valuePropName="fileList"
-                    getValueFromEvent={(event: { fileList: UploadFile[] }) =>
-                      event.fileList
-                    }
-                  >
+                      className="m-0"
+                      name="photos"
+                      rules={[
+                        {
+                          required: true,
+                          message:
+                            "Foto barang wajib diupload",
+                        },
+                      ]}
+                    >
                     <Upload.Dragger
                       accept="image/*"
                       beforeUpload={() => false}

@@ -1,20 +1,50 @@
-import { Button, Form, Input, Modal, Upload, message } from "antd";
-import { Camera, CheckCircle2, UserCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  Button,
+  Form,
+  Input,
+  Modal,
+  Upload,
+  message,
+} from "antd";
+
+import {
+  Camera,
+  CheckCircle2,
+  UserCheck,
+} from "lucide-react";
+
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import { useCreateClaimMutation } from "@/hooks/mutations/admin/useClaimMutations";
 
 export type ClaimReportData = {
+  idTemuan: number;
+
   namaPetugas: string;
+
   namaPelapor: string;
+
   namaBarang: string;
+
   tanggalKlaim: string;
+
   waktuKlaim: string;
+
   image?: string;
 };
 
 type ClaimReportModalProps = {
   open: boolean;
-  claimData: ClaimReportData | null;
+
+  claimData:
+    | ClaimReportData
+    | null;
+
   onCancel: () => void;
+
   onSave: () => void;
 };
 
@@ -24,41 +54,133 @@ const ClaimReportModal = ({
   onCancel,
   onSave,
 }: ClaimReportModalProps) => {
-  const [form] = Form.useForm();
-  const [fileList, setFileList] = useState<any[]>([]);
+  const [form] =
+    Form.useForm();
+
+  const [fileList, setFileList] =
+    useState<any[]>([]);
+
+  const createClaimMutation =
+    useCreateClaimMutation();
 
   useEffect(() => {
-    if (open && claimData) {
+    if (
+      open &&
+      claimData
+    ) {
       form.setFieldsValue({
-        namaPetugas: claimData.namaPetugas,
-        namaPelapor: claimData.namaPelapor,
-        namaBarang: claimData.namaBarang,
-        tanggalKlaim: claimData.tanggalKlaim,
-        waktuKlaim: claimData.waktuKlaim,
+        namaPetugas:
+          claimData.namaPetugas,
+
+        namaPelapor:
+          claimData.namaPelapor,
+
+        namaBarang:
+          claimData.namaBarang,
+
+        tanggalKlaim:
+          claimData.tanggalKlaim,
+
+        waktuKlaim:
+          claimData.waktuKlaim,
       });
+
       setFileList([]);
     }
-  }, [claimData, form, open]);
+  }, [
+    claimData,
+    form,
+    open,
+  ]);
 
-  const handleSave = async () => {
-    try {
-      await form.validateFields();
-      if (fileList.length === 0 && !claimData?.image) {
-        message.error("Mohon unggah foto bukti pengambilan terlebih dahulu!");
-        return;
-      }
-      onSave();
-    } catch (error) {
-      console.error("Validation failed:", error);
-    }
-  };
+  const normFile = (
+    e: any
+  ) => {
+    if (
+      Array.isArray(e)
+    )
+      return e;
 
-  const normFile = (e: any) => {
-    if (Array.isArray(e)) return e;
     return e?.fileList;
   };
 
-  if (!claimData) return null;
+  const handleSave =
+    async () => {
+      try {
+        await form.validateFields();
+
+        if (
+          fileList.length ===
+          0
+        ) {
+          message.error(
+            "Mohon unggah foto bukti pengambilan terlebih dahulu!"
+          );
+
+          return;
+        }
+
+        const formData =
+          new FormData();
+
+        formData.append(
+          "id_temuan",
+          String(
+            claimData?.idTemuan
+          )
+        );
+
+        formData.append(
+          "bukti_klaim",
+          fileList[0]
+            .originFileObj
+        );
+
+        createClaimMutation.mutate(
+          formData,
+          {
+            onSuccess:
+              () => {
+                message.success(
+                  "Klaim berhasil diproses!"
+                );
+
+                setFileList(
+                  []
+                );
+
+                form.resetFields();
+
+                onSave();
+              },
+
+            onError: (
+              error: any
+            ) => {
+              const errMsg =
+                error.response
+                  ?.data
+                  ?.message ||
+                "Gagal memproses klaim";
+
+              message.error(
+                errMsg
+              );
+            },
+          }
+        );
+      } catch (
+        error
+      ) {
+        console.error(
+          "Validation failed:",
+          error
+        );
+      }
+    };
+
+  if (!claimData)
+    return null;
 
   return (
     <Modal
@@ -74,11 +196,20 @@ const ClaimReportModal = ({
         <div className="w-full bg-[#F8FAFC] p-8 md:w-[40%] flex flex-col items-center justify-center border-r border-gray-100">
           <div className="mb-4 flex flex-col items-center text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F8F6]">
-              <UserCheck size={24} className="text-[#11998E]" />
+              <UserCheck
+                size={24}
+                className="text-[#11998E]"
+              />
             </div>
-            <h3 className="m-0 text-lg font-bold text-gray-800">Bukti Pengambilan</h3>
+
+            <h3 className="m-0 text-lg font-bold text-gray-800">
+              Bukti Pengambilan
+            </h3>
+
             <p className="m-0 mt-1 text-xs text-gray-500">
-              Foto wajah pengambil / KTM
+              Foto wajah
+              pengambil /
+              KTM
             </p>
           </div>
 
@@ -86,7 +217,9 @@ const ClaimReportModal = ({
             <Form.Item
               name="fotoBukti"
               valuePropName="fileList"
-              getValueFromEvent={normFile}
+              getValueFromEvent={
+                normFile
+              }
               className="m-0 w-full"
             >
               <Upload.Dragger
@@ -94,15 +227,46 @@ const ClaimReportModal = ({
                 maxCount={1}
                 listType="picture-card"
                 className="foundly-claim-upload w-full !bg-white hover:!border-[#11998E]"
-                fileList={fileList}
-                onChange={({ fileList: newFileList }) => setFileList(newFileList)}
-                beforeUpload={() => false}
-                style={{ width: "100%", height: "220px", padding: "20px" }}
+                fileList={
+                  fileList
+                }
+                onChange={({
+                  fileList:
+                    newFileList,
+                }) =>
+                  setFileList(
+                    newFileList
+                  )
+                }
+                beforeUpload={() =>
+                  false
+                }
+                style={{
+                  width:
+                    "100%",
+                  height:
+                    "220px",
+                  padding:
+                    "20px",
+                }}
               >
-                {fileList.length < 1 && (
+                {fileList.length <
+                  1 && (
                   <div className="flex flex-col items-center justify-center text-gray-400 transition-colors hover:text-[#11998E]">
-                    <Camera size={36} strokeWidth={1.5} className="mb-3" />
-                    <span className="text-sm font-medium">Unggah Foto</span>
+                    <Camera
+                      size={
+                        36
+                      }
+                      strokeWidth={
+                        1.5
+                      }
+                      className="mb-3"
+                    />
+
+                    <span className="text-sm font-medium">
+                      Unggah
+                      Foto
+                    </span>
                   </div>
                 )}
               </Upload.Dragger>
@@ -113,48 +277,109 @@ const ClaimReportModal = ({
         <div className="w-full p-8 md:w-[60%]">
           <div className="mb-6">
             <h3 className="m-0 text-xl font-bold text-gray-800">
-              Verifikasi Laporan Klaim
+              Verifikasi
+              Laporan
+              Klaim
             </h3>
+
             <p className="m-0 mt-1 text-sm text-gray-500">
-              Pastikan data identitas pengambil barang sudah sesuai.
+              Pastikan
+              data
+              identitas
+              pengambil
+              barang
+              sudah
+              sesuai.
             </p>
           </div>
 
           <Form
             form={form}
             layout="vertical"
-            requiredMark={false}
+            requiredMark={
+              false
+            }
             className="[&_.ant-form-item-label_label]:font-semibold [&_.ant-form-item-label_label]:text-gray-700"
           >
             <div className="grid grid-cols-2 gap-4">
-              <Form.Item label="Nama Petugas" name="namaPetugas" className="mb-4">
-                <Input size="large" readOnly className="rounded-xl bg-gray-50 text-gray-600 font-medium border-gray-200 hover:border-gray-200 focus:border-gray-200" />
+              <Form.Item
+                label="Nama Petugas"
+                name="namaPetugas"
+                className="mb-4"
+              >
+                <Input
+                  size="large"
+                  readOnly
+                  className="rounded-xl bg-gray-50 text-gray-600 font-medium"
+                />
               </Form.Item>
-              <Form.Item label="Tanggal Klaim" name="tanggalKlaim" className="mb-4">
-                <Input size="large" readOnly className="rounded-xl bg-gray-50 text-gray-600 font-medium border-gray-200 hover:border-gray-200 focus:border-gray-200" />
+
+              <Form.Item
+                label="Tanggal Klaim"
+                name="tanggalKlaim"
+                className="mb-4"
+              >
+                <Input
+                  size="large"
+                  readOnly
+                  className="rounded-xl bg-gray-50 text-gray-600 font-medium"
+                />
               </Form.Item>
             </div>
 
-            <Form.Item label="Identitas Pengambil (Pelapor)" name="namaPelapor" className="mb-4" rules={[{ required: true, message: "Nama pengambil wajib diisi" }]}>
-              <Input size="large" className="rounded-xl" placeholder="Nama lengkap pengambil barang" />
+            <Form.Item
+              label="Identitas Pengambil (Pelapor)"
+              name="namaPelapor"
+              className="mb-4"
+            >
+              <Input
+                size="large"
+                readOnly
+                className="rounded-xl bg-gray-50 text-gray-600 font-medium"
+              />
             </Form.Item>
 
-            <Form.Item label="Barang yang Diambil" name="namaBarang" className="mb-6">
-              <Input size="large" readOnly className="rounded-xl bg-gray-50 text-gray-600 font-medium border-gray-200 hover:border-gray-200 focus:border-gray-200" />
+            <Form.Item
+              label="Barang yang Diambil"
+              name="namaBarang"
+              className="mb-6"
+            >
+              <Input
+                size="large"
+                readOnly
+                className="rounded-xl bg-gray-50 text-gray-600 font-medium"
+              />
             </Form.Item>
 
             <div className="mt-8 flex items-center justify-end gap-3 pt-6 border-t border-gray-100">
-              <Button size="large" className="rounded-xl px-6 font-medium text-gray-500 border-gray-200 hover:text-gray-700 hover:bg-gray-50" onClick={onCancel}>
+              <Button
+                size="large"
+                onClick={
+                  onCancel
+                }
+              >
                 Batal
               </Button>
+
               <Button
                 size="large"
                 type="primary"
-                icon={<CheckCircle2 size={18} />}
-                className="flex items-center rounded-xl border-none bg-[#11998E] px-8 font-semibold shadow-md shadow-teal-500/20 hover:bg-teal-700"
-                onClick={handleSave}
+                loading={
+                  createClaimMutation.isPending
+                }
+                icon={
+                  <CheckCircle2
+                    size={18}
+                  />
+                }
+                className="flex items-center rounded-xl border-none bg-[#11998E] px-8 font-semibold"
+                onClick={
+                  handleSave
+                }
               >
-                Konfirmasi Serah Terima
+                Konfirmasi
+                Serah
+                Terima
               </Button>
             </div>
           </Form>

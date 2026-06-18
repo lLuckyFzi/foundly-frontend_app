@@ -23,7 +23,8 @@ const PublicHeader = () => {
         {
           key: "dashboard",
           icon: <LayoutDashboard size={16} className="text-[#11998E]" />,
-          label: <Link to="/dashboard">Masuk Dashboard Admin</Link>,
+          label: <Link to="/admin/dashboard">Masuk Dashboard Admin</Link>,
+          
         },
         { type: "divider" as const },
       ]

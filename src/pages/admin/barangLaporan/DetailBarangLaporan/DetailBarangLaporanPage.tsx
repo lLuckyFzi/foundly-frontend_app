@@ -1,27 +1,74 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { Button, Typography } from "antd";
+import { Button, Typography, Spin } from "antd";
 import { ChevronLeft } from "lucide-react";
+
 import DetailReportInfo from "./Partials/DetailReportInfo";
 import DetailReportImage from "./Partials/DetailReportImage";
 
-const { Text } = Typography
+import {
+  useGetLostReportByIdQuery,
+} from "@/hooks/queries/admin/useBarangLaporanQueries";
+
+const { Text } = Typography;
 
 const DetailBarangLaporanPage = () => {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const { id } =
+    useParams<{ id: string }>();
 
-  const mockDetailReport = {
-    id: id || "L-1024",
-    namaBarang: "Laptop Asus ROG",
-    kategori: "Elektronik",
-    namaPelapor: "Lucky Fauzi",
-    nomorKontak: "0815-5746-47XX",
-    tanggal: "2026-07-08",
-    waktu: "15:30 WIB",
-    lokasi: "Tertinggal di Perpustakaan Lantai 1, dekat meja komputer nomor 4",
-    deskripsiTambahan: "Warna hitam, ada stiker Github dan Vercel di cover belakang. Di dalam tasnya ada charger ori dan mouse wireless Logitech.",
-    status: "PROSES",
-    image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?q=80&w=800&auto=format&fit=crop",
+  const navigate =
+    useNavigate();
+
+  const {
+    data,
+    isLoading,
+  } =
+    useGetLostReportByIdQuery(
+      Number(id)
+    );
+
+  const item =
+    data?.data;
+    console.log(item);
+console.log(item?.user);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-20">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (!item) {
+    return (
+      <div className="py-20 text-center">
+        Data tidak ditemukan
+      </div>
+    );
+  }
+
+  const BACKEND_URL =
+    "http://localhost:3000";
+
+  const detailReport = {
+    id: item.id_barang_hilang,
+    namaBarang: item.nama_barang,
+    kategori: item.kategori,
+    namaPelapor:
+      item.user?.nama ||
+      "-",
+    nomorKontak:
+      item.user?.kontak ||
+      "-",
+    tanggal: item.tgl_hilang,
+    waktu: item.waktu_hilang,
+    lokasi: item.lokasi_hilang,
+    deskripsiTambahan:
+      item.deskripsi,
+    status: item.status,
+    image: item.foto_barang
+      ? `${BACKEND_URL}${item.foto_barang}`
+      : null,
   };
 
   return (
@@ -31,12 +78,22 @@ const DetailBarangLaporanPage = () => {
           <div className="flex items-center gap-3 mt-1">
             <Button
               type="text"
-              icon={<ChevronLeft size={20} className="text-[#1B2559]" />}
-              onClick={() => navigate(-1)}
+              icon={
+                <ChevronLeft
+                  size={20}
+                  className="text-[#1B2559]"
+                />
+              }
+              onClick={() =>
+                navigate(-1)
+              }
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-gray-100 shadow-sm hover:bg-gray-50"
             />
+
             <Text className="m-0! text-[26px]! font-bold! leading-none! text-[#1B2559]!">
-              Detail Laporan - {mockDetailReport.id}
+              Detail Laporan -
+              {" "}
+              {detailReport.id}
             </Text>
           </div>
         </div>
@@ -44,10 +101,22 @@ const DetailBarangLaporanPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full">
         <div className="lg:col-span-7 xl:col-span-8 w-full">
-          <DetailReportInfo item={mockDetailReport} />
+          <DetailReportInfo
+            item={
+              detailReport
+            }
+          />
         </div>
+
         <div className="lg:col-span-5 xl:col-span-4 w-full">
-          <DetailReportImage imageUrl={mockDetailReport.image} itemName={mockDetailReport.namaBarang} />
+          <DetailReportImage
+            imageUrl={
+              detailReport.image
+            }
+            itemName={
+              detailReport.namaBarang
+            }
+          />
         </div>
       </div>
     </div>

@@ -5,8 +5,9 @@ import { useNavigate } from "react-router-dom";
 
 import BarangTemuanTable from "@/components/barang-temuan/BarangTemuanTable";
 import FilterBar from "@/components/barang-temuan/FilterBar";
-import { barangTemuan } from "@/data/barangTemuan";
 import DashboardLayout from "@/layout/DashboardLayout";
+import { useGetAllFoundReportsQuery } from "@/hooks/queries/admin/useBarangTemuanQueries";
+import type { BarangTemuan } from "@/types/barangTemuan";
 
 const BarangTemuanPage = () => {
   const [activeCategory, setActiveCategory] = useState("");
@@ -15,16 +16,19 @@ const BarangTemuanPage = () => {
   const [sort, setSort] = useState("Newest");
   const navigate = useNavigate();
 
+  const { data, isLoading,} = useGetAllFoundReportsQuery();
+
   const filteredItems = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
 
-    const nextItems = barangTemuan.filter((item) => {
+    const nextItems = (data?.data || []).filter(
+  (item: BarangTemuan) => {
       const matchesCategory = activeCategory
         ? item.kategori.toLowerCase() === activeCategory
         : true;
-      const matchesDate = activeDate ? item.tanggal === activeDate : true;
+      const matchesDate = activeDate ? item.tgl_temuan === activeDate : true;
       const matchesSearch = normalizedSearch
-        ? `${item.namaBarang} ${item.lokasi} ${item.kategori}`
+        ? `${item.nama_barang} ${item.lokasi_temuan} ${item.kategori}`
             .toLowerCase()
             .includes(normalizedSearch)
         : true;
@@ -33,8 +37,8 @@ const BarangTemuanPage = () => {
     });
 
     return [...nextItems].sort((first, second) => {
-      const firstTime = first.tanggal.split("-").reverse().join("-");
-      const secondTime = second.tanggal.split("-").reverse().join("-");
+      const firstTime = first.tgl_temuan.split("-").reverse().join("-");
+      const secondTime = second.tgl_temuan.split("-").reverse().join("-");
 
       return sort === "Newest"
         ? secondTime.localeCompare(firstTime)
@@ -76,7 +80,10 @@ const BarangTemuanPage = () => {
         />
 
         <div className="rounded-md bg-white px-9 py-8">
-          <BarangTemuanTable items={filteredItems} />
+          <BarangTemuanTable
+            items={filteredItems}
+            loading={isLoading}
+          />
         </div>
       </section>
     </DashboardLayout>
