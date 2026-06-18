@@ -17,7 +17,7 @@ const VerifikasiTable = ({ data, loading = false }: TableProps) => {
         columns={columns}
         dataSource={data}
         loading={loading}
-        rowKey="id"
+        rowKey="id_verifikasi"
         pagination={{
           pageSize: 10,
           showSizeChanger: false,

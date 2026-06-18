@@ -373,3 +373,9 @@ textarea,
   background: #11998e !important;
   border-color: #11998e !important;
 }
+
+:global {
+  ant-modal-content-padding {
+    padding: 0px !important;
+  }
+}

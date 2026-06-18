@@ -93,6 +93,7 @@ const ItemInfoStep = () => {
             <Option value="elektronik">Elektronik</Option>
             <Option value="dokumen">Dokumen</Option>
             <Option value="pakaian">Pakaian</Option>
+            <Option value="aksesoris">Aksesoris</Option>
           </Select>
         </Form.Item>
 

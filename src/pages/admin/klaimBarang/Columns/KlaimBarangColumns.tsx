@@ -5,8 +5,8 @@ import dayjs from "dayjs";
 export const getKlaimBarangColumns = (onViewDetail: (record: any) => void) => [
   {
     title: "NAMA PETUGAS",
-    dataIndex: "namaPetugas",
-    key: "namaPetugas",
+    dataIndex: "-",
+    key: "-",
     className: "font-medium text-[#A3AED0]",
   },
   {
